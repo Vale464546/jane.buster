@@ -20,14 +20,12 @@
     color: #f2f2f5;
     background: transparent;
   }
-  /* feste Farbebene hinter dem Glas, damit der Weichzeichner etwas zum Brechen hat */
+  /* neutraler, dunkler Hintergrund ohne Farben */
   body::before {
     content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
     background:
-      radial-gradient(60vmax 60vmax at 90% -5%, rgba(100, 130, 255, 0.38), transparent 60%),
-      radial-gradient(55vmax 55vmax at -10% 40%, rgba(190, 100, 255, 0.26), transparent 60%),
-      radial-gradient(60vmax 60vmax at 100% 105%, rgba(255, 110, 170, 0.26), transparent 60%),
-      radial-gradient(45vmax 45vmax at 20% 105%, rgba(70, 220, 200, 0.18), transparent 60%),
+      radial-gradient(60vmax 60vmax at 90% -5%, rgba(255, 255, 255, 0.07), transparent 60%),
+      radial-gradient(55vmax 55vmax at -10% 105%, rgba(255, 255, 255, 0.05), transparent 60%),
       linear-gradient(160deg, #0b0b0d, #15151a 55%, #1c1c23);
   }
   .wrap { max-width: 1100px; margin: 0 auto; }
