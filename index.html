@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jane.Buster</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 20px; min-height: 100vh;
+    font-family: -apple-system, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    color: #f2f2f5;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(120, 140, 255, 0.10), transparent 60%),
+      linear-gradient(135deg, #0b0b0d, #17171b 50%, #232329);
+    background-attachment: fixed;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+
+  header { display: flex; align-items: baseline; gap: 14px; margin: 4px 4px 20px; flex-wrap: wrap; }
+  h1 { font-size: 26px; font-weight: 700; letter-spacing: 0.5px; margin: 0; }
+  .untertitel {
+    font-size: 13px; padding: 4px 12px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.75);
+  }
+  h3 { margin: 0 0 12px; font-size: 12px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: rgba(255, 255, 255, 0.55); }
+
+  .layout { display: flex; gap: 20px; align-items: flex-start; }
+  .seite { width: 96px; flex-shrink: 0; }
+  .haupt { flex: 1; min-width: 0; }
+
+  .glass {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 22px;
+    padding: 18px; margin-bottom: 16px;
+    backdrop-filter: blur(24px) saturate(170%);
+    -webkit-backdrop-filter: blur(24px) saturate(170%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 30px rgba(0, 0, 0, 0.30);
+  }
+
+  textarea, input, select {
+    width: 100%; padding: 11px 14px; margin-bottom: 8px; font-size: 15px; color: #f2f2f5;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px; outline: none; font-family: inherit;
+  }
+  input:focus { border-color: rgba(150, 170, 255, 0.7); background: rgba(255, 255, 255, 0.06); }
+  input::placeholder { color: rgba(255, 255, 255, 0.45); }
+  select option { color: #000; }
+
+  button {
+    width: 100%; margin-top: 4px; padding: 12px; font-size: 15px; font-weight: 600; font-family: inherit;
+    color: #fff; border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07); cursor: pointer; transition: background 0.15s;
+  }
+  button:hover { background: rgba(255, 255, 255, 0.14); }
+  button.klein { width: auto; padding: 5px 12px; margin: 0; font-size: 12px; font-weight: 500; }
+
+  .personenzeile { display: flex; gap: 8px; }
+  .personenzeile input { margin-bottom: 0; }
+  .personenzeile button { width: auto; margin: 0; padding: 0 20px; white-space: nowrap; }
+
+  .personen { display: flex; flex-direction: column; gap: 4px; }
+  .personen button {
+    text-align: left; margin: 0; padding: 6px 10px; font-size: 13px; font-weight: 500;
+    background: transparent; border: 1px solid transparent; color: rgba(255, 255, 255, 0.7);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .personen button:hover { background: rgba(255, 255, 255, 0.06); }
+  .personen button.aktiv { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.28); color: #fff; font-weight: 600; }
+  .leer { font-size: 12px; color: rgba(255, 255, 255, 0.4); padding: 4px 2px; }
+
+  .tipp {
+    margin: 6px 0; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.45;
+    background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .stats { display: flex; gap: 10px; text-align: center; }
+  .stats div { flex: 1; padding: 12px 4px; border-radius: 16px; background: rgba(255, 255, 255, 0.04); font-size: 12px; color: rgba(255, 255, 255, 0.6); }
+  .stats b { display: block; font-size: 24px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+  .stats .gruen b { color: #7ee0a1; }
+  .stats .rot b { color: #ff8f8f; }
+  .stats .gelb b { color: #ffd479; }
+
+  table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 8px; font-size: 14px; }
+  th { text-align: left; padding: 6px 10px; font-weight: 600; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: rgba(255, 255, 255, 0.5); }
+  td {
+    padding: 12px 10px; vertical-align: top; min-width: 0;
+    word-break: break-word; overflow-wrap: anywhere;
+    background: rgba(255, 255, 255, 0.03);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  }
+  td:first-child { border-radius: 16px 0 0 16px; border-left: 1px solid rgba(255, 255, 255, 0.12); }
+  td:last-child { border-radius: 0 16px 16px 0; border-right: 1px solid rgba(255, 255, 255, 0.12); }
+  th:nth-child(1) { width: 12%; }
+  th:nth-child(6) { width: 15%; }
+  th:nth-child(7) { width: 54px; }
+  td select { padding: 6px; margin: 0; font-size: 13px; }
+
+  @media (max-width: 700px) {
+    body { padding: 14px; }
+    .layout { flex-direction: column; gap: 8px; }
+    .seite { width: 100%; }
+    .personen { flex-direction: row; overflow-x: auto; }
+    .personen button { white-space: nowrap; border-color: rgba(255, 255, 255, 0.14); }
+    .haupt { width: 100%; }
+    table, tbody, tr, td { display: block; width: 100%; }
+    thead { display: none; }
+    tr {
+      margin-bottom: 12px; border-radius: 20px; overflow: hidden;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    td { background: transparent; border: none !important; border-radius: 0 !important; padding: 8px 16px; }
+    td::before { content: attr(data-label); display: block; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; opacity: 0.5; }
+    td:empty { display: none; }
+    td select { width: 100%; font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Jane.Buster</h1>
+    <span class="untertitel" id="untertitel"></span>
+  </header>
+
+  <div class="glass">
+    <div class="personenzeile">
+      <input id="personName" placeholder="Person eintragen (zum Beispiel: Luke)">
+      <button onclick="personHinzufuegen()">Hinzufügen</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="seite">
+      <h3>Personen</h3>
+      <div class="personen" id="personen"></div>
+    </div>
+
+    <div class="haupt">
+      <div class="glass">
+        <h3>Neuer Eintrag</h3>
+        <input id="moment" placeholder="Moment / Situation (zum Beispiel: Im Auto, Handy kam an)">
+        <input id="stimmung" placeholder="Stimmung (zum Beispiel: gut, ruhig, genervt)">
+        <input id="mimik" placeholder="Mimik (zum Beispiel: kleines Lächeln, Stirn gerunzelt)">
+        <div id="live"></div>
+        <button onclick="eintragen()">Eintragen</button>
+      </div>
+
+      <div class="glass stats" id="stats"></div>
+      <div class="glass" id="momentTipps"></div>
+      <div class="glass" id="coach"></div>
+
+      <div class="glass">
+        <h3>Einträge</h3>
+        <table>
+          <thead><tr><th>Datum</th><th>Moment</th><th>Stimmung</th><th>Mimik</th><th>Vermutung</th><th>Treffer</th><th></th></tr></thead>
+          <tbody id="zeilen"></tbody>
+        </table>
+        <button id="personLoeschen" class="klein" onclick="personLoeschen()" style="margin-top:8px">Diese Person löschen</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const tippListe = [
+  { w: ["lächeln", "lächelt", "grinst"], t: "Achte auf die Augen: Lächeln nur mit dem Mund wirkt oft höflich, echte Freude zeigt kleine Falten an den Augen." },
+  { w: ["stirn"], t: "Gerunzelte Stirn heißt meist Konzentration oder Zweifel. Gerade Stirn nach schlechten Nachrichten kann Erstarren sein." },
+  { w: ["mundwinkel", "mund"], t: "Mundwinkel nach unten, kurz und schnell, ist oft ein Zeichen für Enttäuschung. Schau, wie lange es anhält." },
+  { w: ["blick", "augen"], t: "Weicht der Blick aus, kann das Unsicherheit oder Nachdenken sein. Vergleiche mit dem normalen Blickkontakt." },
+  { w: ["handy", "gedreht"], t: "Handy wegdrehen heißt nicht automatisch Geheimnis. Beobachte, ob es nur bei einer Person passiert oder bei jeder." },
+  { w: ["ruhig", "still"], t: "Plötzliche Ruhe kann Müdigkeit, Stress oder Grübeln sein. Schau, was kurz davor passiert ist." }
+];
+
+let store = JSON.parse(localStorage.getItem("log4") || "null");
+if (!store) {
+  store = { personen: {}, aktuell: "" };
+  const alt = JSON.parse(localStorage.getItem("log3") || "[]");
+  if (alt.length) { store.personen["Luke"] = alt; store.aktuell = "Luke"; }
+}
+
+function esc(s) {
+  return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function liste() { return store.personen[store.aktuell] || []; }
+
+function hat(text, wortliste) {
+  const klein = (text || "").toLowerCase();
+  return wortliste.some(w => klein.includes(w));
+}
+
+function vermutungErstellen(moment, stimmung, mimik) {
+  const alles = moment + " " + stimmung + " " + mimik;
+  const saetze = [];
+  if (hat(stimmung, ["gut", "happy", "locker", "lustig", "offen"])) saetze.push("Wirkt entspannt und offen.");
+  if (hat(stimmung, ["ruhig", "still", "ernst", "genervt", "traurig", "schlecht"])) saetze.push("Wirkt belastet oder in sich gekehrt.");
+  if (hat(mimik, ["lächeln", "lächelt", "grinst"])) saetze.push("Das Lächeln spricht für eine gute Nachricht oder Vorfreude.");
+  if (hat(mimik, ["mundwinkel", "stirn glatt", "zusammengesackt", "eingefallen"])) saetze.push("Das Gesicht deutet auf eine schlechte Nachricht oder Enttäuschung.");
+  if (hat(mimik, ["blick", "augen"])) saetze.push("Der Blick kann auf Unsicherheit oder Nachdenken hindeuten.");
+  if (hat(moment, ["handy", "nachricht", "schreibt", "chat"])) saetze.push("Hängt wohl mit einer Nachricht zusammen.");
+  if (hat(alles, ["ausrede", "stottert", "geheim"])) saetze.push("Möglicherweise will die Person etwas nicht erklären.");
+  return saetze.length ? saetze.slice(0, 3).join(" ") : "Noch zu wenig Hinweise für eine Vermutung.";
+}
+
+function momentTippsFuer(d) {
+  const tipps = [];
+  const alles = d.moment + " " + d.stimmung + " " + d.mimik;
+  if (!d.mimik) tipps.push("Wirf jetzt kurz einen Blick auf das Gesicht und trag die Mimik nach. Ohne Mimik ist die Vermutung dünn.");
+  if (hat(d.mimik, ["lächeln", "lächelt", "grinst"])) tipps.push("Frag locker: Du siehst gut gelaunt aus, alles gut? Und schau, ob es bestätigt wird oder die Person ausweicht.");
+  if (hat(alles, ["mundwinkel", "ruhig", "still", "ernst", "genervt", "traurig", "schlecht"])) tipps.push("Gib ein paar Minuten Ruhe, dann frag offen nach, ohne deine Vermutung auszusprechen.");
+  if (hat(alles, ["handy", "nachricht", "chat", "schreibt"])) tipps.push("Achte auf die erste Sekunde nach dem Handy. Vergleiche sie mit dem normalen Verhalten.");
+  if (hat(d.mimik, ["blick", "augen"])) tipps.push("Prüf, ob der Blick auch bei anderen Themen ausweicht. Wenn ja, sagt das wenig über dieses eine Thema.");
+  if (hat(alles, ["ausrede", "stottert", "geheim"])) tipps.push("Nicht festnageln. Eine offene Frage wie: Was hast du heute noch vor, bringt mehr als Nachbohren.");
+  if (!tipps.length) tipps.push("Notier noch ein zweites Zeichen. Ein einzelnes reicht für eine sichere Vermutung nicht.");
+  tipps.push("Frag später nach, ob du richtig lagst, und trag den Treffer in der Tabelle ein.");
+  return tipps.slice(0, 4);
+}
+
+function sichern() {
+  localStorage.setItem("log4", JSON.stringify(store));
+  anzeigen();
+}
+
+function personHinzufuegen() {
+  const feld = document.getElementById("personName");
+  const name = feld.value.trim();
+  if (!name) return;
+  if (!store.personen[name]) store.personen[name] = [];
+  store.aktuell = name;
+  feld.value = "";
+  sichern();
+}
+
+function personWaehlen(i) {
+  store.aktuell = Object.keys(store.personen)[i];
+  sichern();
+}
+
+function personLoeschen() {
+  if (!store.aktuell) return;
+  if (!confirm("Person " + store.aktuell + " mit allen Einträgen löschen?")) return;
+  delete store.personen[store.aktuell];
+  const namen = Object.keys(store.personen);
+  store.aktuell = namen.length ? namen[0] : "";
+  sichern();
+}
+
+function live() {
+  const text = [
+    document.getElementById("moment").value,
+    document.getElementById("stimmung").value,
+    document.getElementById("mimik").value
+  ].join(" ").toLowerCase();
+  const tipps = tippListe.filter(t => t.w.some(w => text.includes(w))).map(t => t.t).slice(0, 3);
+  document.getElementById("live").innerHTML = tipps.map(t => `<div class="tipp">${t}</div>`).join("");
+}
+
+function eintragen() {
+  if (!store.aktuell) {
+    alert("Trag zuerst oben eine Person ein.");
+    return;
+  }
+  const moment = document.getElementById("moment").value.trim();
+  const stimmung = document.getElementById("stimmung").value.trim();
+  const mimik = document.getElementById("mimik").value.trim();
+  if (!moment && !stimmung && !mimik) return;
+  liste().push({
+    datum: new Date().toLocaleDateString("de-DE"),
+    moment: moment,
+    stimmung: stimmung,
+    mimik: mimik,
+    vermutung: vermutungErstellen(moment, stimmung, mimik),
+    ergebnis: "offen"
+  });
+  document.getElementById("moment").value = "";
+  document.getElementById("stimmung").value = "";
+  document.getElementById("mimik").value = "";
+  live();
+  sichern();
+}
+
+function aendern(i, wert) { liste()[i].ergebnis = wert; sichern(); }
+function loeschen(i) { liste().splice(i, 1); sichern(); }
+
+function anzeigen() {
+  const namen = Object.keys(store.personen);
+  document.getElementById("untertitel").innerText = store.aktuell ? store.aktuell : "Keine Person ausgewählt";
+  document.getElementById("personen").innerHTML = namen.length
+    ? namen.map((name, i) => `<button class="${name === store.aktuell ? "aktiv" : ""}" onclick="personWaehlen(${i})">${esc(name)}</button>`).join("")
+    : "<div class=\"leer\">Noch niemand.</div>";
+  document.getElementById("personLoeschen").style.display = store.aktuell ? "inline-block" : "none";
+
+  const daten = liste();
+  const n = daten.length;
+  const zaehl = e => daten.filter(d => d.ergebnis === e).length;
+  const p = x => (n ? Math.round((x / n) * 100) : 0) + " %";
+  document.getElementById("stats").innerHTML =
+    `<div><b>${n}</b>Fälle</div><div class="gruen"><b>${p(zaehl("richtig"))}</b>Richtig</div><div class="rot"><b>${p(zaehl("falsch"))}</b>Falsch</div><div class="gelb"><b>${p(zaehl("unklar"))}</b>Unklar</div>`;
+
+  const kasten = document.getElementById("momentTipps");
+  if (n) {
+    const tipps = momentTippsFuer(daten[n - 1]);
+    kasten.innerHTML = "<h3>Was du jetzt tun kannst</h3>" + tipps.map(t => `<div class="tipp">${esc(t)}</div>`).join("");
+  } else {
+    kasten.innerHTML = "<h3>Was du jetzt tun kannst</h3><div class=\"tipp\">Trag den ersten Moment ein, dann gibt es Tipps dazu.</div>";
+  }
+
+  let coach = "Trag ein paar Fälle ein, dann gibt es Hinweise zu deiner Trefferquote.";
+  if (n >= 5) {
+    if (zaehl("falsch") / n > 0.25) coach = "Viele Fehltreffer: Achte auf mehrere Zeichen zusammen und prüf deine Vermutung nachträglich.";
+    else if (zaehl("unklar") / n > 0.2) coach = "Viele nicht analysierbar: Lern erst das Normalverhalten kennen und achte auf Abweichungen.";
+    else coach = "Gute Quote. Schreib Beobachtung und Vermutung weiter getrennt auf.";
+  }
+  document.getElementById("coach").innerHTML = "<h3>Trefferquote</h3>" + esc(coach);
+
+  const optionen = ["offen", "richtig", "falsch", "unklar"];
+  document.getElementById("zeilen").innerHTML = daten.map((d, i) => `
+    <tr>
+      <td data-label="Datum">${esc(d.datum)}</td>
+      <td data-label="Moment">${esc(d.moment)}</td>
+      <td data-label="Stimmung">${esc(d.stimmung)}</td>
+      <td data-label="Mimik">${esc(d.mimik)}</td>
+      <td data-label="Vermutung">${esc(d.vermutung)}</td>
+      <td data-label="Treffer"><select onchange="aendern(${i}, this.value)">${optionen.map(o => `<option value="${o}" ${d.ergebnis === o ? "selected" : ""}>${o}</option>`).join("")}</select></td>
+      <td><button class="klein" onclick="loeschen(${i})">X</button></td>
+    </tr>`).reverse().join("");
+}
+
+["moment", "stimmung", "mimik"].forEach(id => document.getElementById(id).addEventListener("input", live));
+document.getElementById("personName").addEventListener("keydown", e => { if (e.key === "Enter") personHinzufuegen(); });
+anzeigen();
+</script>
+</body>
+</html>
